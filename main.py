@@ -32,6 +32,10 @@ def check_entry(text):
         raise ValueError("entry must be 1-1000 characters, got %d" % len(text))
     if not text.strip():
         raise ValueError("entry must not be whitespace-only")
+    # Reject control characters (except newline/tab): a stray control byte
+    # in the entry would corrupt the plain-text submission.
+    if any((ord(ch) < 32 and ch not in "\n\t") or ord(ch) == 127 for ch in text):
+        raise ValueError("entry must not contain control characters")
     # Verify the drop arithmetic stated in the text.
     stage_1 = sum(STAGE_1_DROPS)
     stage_2 = sum(STAGE_2_DROPS)
